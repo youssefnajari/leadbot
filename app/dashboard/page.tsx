@@ -2,6 +2,7 @@ export const instant = false
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { createBusiness,updateBusiness, } from './actions'
+import DocumentManager from "./document-manager";
 
 async function logout() {
   'use server'
@@ -110,6 +111,23 @@ export default async function DashboardPage({
     );
   }
 
+  const { data: documents, error: documentsError } = await supabase
+    .from("documents")
+    .select("id, file_name, status, created_at")
+    .eq("business_id", business.id)
+    .order("created_at", { ascending: false });
+
+  if (documentsError) {
+    console.error("Document lookup error:", documentsError.message);
+    return (
+      <main className="p-8">
+        <h1 className="text-2xl font-bold">
+          Unable to load your documents
+        </h1>
+      </main>
+    );
+  }
+
   // Business exists? Show settings
   const chatLink =
     `/chat/${business.slug}`;
@@ -201,6 +219,11 @@ export default async function DashboardPage({
 
         </form>
       </section>
+
+      <DocumentManager
+        businessId={business.id}
+        documents={documents ?? []}
+      />
 
       <section className="border rounded-xl p-6">
 
