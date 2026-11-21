@@ -1,4 +1,3 @@
-
 -- =====================================================
 -- AI LEAD-GENERATION CHATBOT SAAS
 -- PHASE 2: DATABASE INITIALIZATION

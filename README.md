@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Leadbot
 
-## Getting Started
+Leadbot is an early-stage chatbot lead-generation app. It currently provides Supabase-backed account registration and login, plus a dashboard for creating a business and configuring its chatbot name, welcome message, and primary color.
 
-First, run the development server:
+The database schema includes tables for businesses, visitors, documents, conversations, messages, leads, and human requests. Row Level Security (RLS) is enabled in the initial migration.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+> **Current limitation:** The dashboard can generate and copy a public chatbot URL at `/chat/{slug}`, but this repository does not yet include the public chat route.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Requirements
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Node.js and npm
+- A Supabase project
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup
 
-## Learn More
+1. Install dependencies:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm ci
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Create a `.env.local` file in the project root:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   ```
 
-## Deploy on Vercel
+   Use the Supabase project's publishable key. Do not put a `service_role` key in a `NEXT_PUBLIC_*` variable.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Apply [`supabase/migrations/001_initial_schema.sql`](./supabase/migrations/001_initial_schema.sql) to your Supabase database, for example through the Supabase SQL Editor.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. In Supabase Auth settings, set the local site URL to `http://localhost:3000` and allow the redirect URL `http://localhost:3000/auth/confirm`. For deployment, configure the corresponding production URLs and set `NEXT_PUBLIC_SITE_URL` to the app's public origin.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   In PowerShell, if script execution policy blocks `npm.ps1`, run `npm.cmd run dev`.
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Available routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Starter home page |
+| `/register` | Create an account |
+| `/check-email` | Confirmation-email instructions |
+| `/auth/confirm` | Verify the Supabase email link |
+| `/login` | Sign in |
+| `/dashboard` | Create a business or update chatbot settings |
+
+New accounts must confirm their email before using the dashboard.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+
+## Project layout
+
+- `app/` — Next.js pages, the email-confirmation route, and server actions
+- `utils/supabase/` — Supabase browser, server, and session clients
+- `proxy.ts` — Refreshes the Supabase session for incoming requests
+- `supabase/migrations/` — Database schema and RLS policies
