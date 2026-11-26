@@ -1,10 +1,10 @@
 
 "use server";
 
-import { createClient } from "@/utils/supabase/server";
-import { extractText } from "../../documents/extract-text";
-import { chunkText } from "../../documents/chunk-text";
-import { generateEmbedding } from "../../documents/embeddings";
+import { createClient } from "@/backend/supabase/server";
+import { extractText } from "@/backend/documents/extract-text";
+import { chunkText } from "@/backend/documents/chunk-text";
+import { generateEmbedding } from "@/backend/documents/embeddings";
 import { revalidatePath } from "next/cache";
 
 const BUCKET = "business-documents";

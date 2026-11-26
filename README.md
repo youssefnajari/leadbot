@@ -76,9 +76,15 @@ New accounts must confirm their email before using the dashboard or chatting.
 
 ## Project layout
 
-- `app/` — Next.js pages, chatbot and API routes, and server actions
-- `lib/chat/` — Gemini chat generation, embeddings, and document retrieval
-- `lib/email/` — Human-request email notifications
-- `utils/supabase/` — Supabase browser, server, and session clients
-- `proxy.ts` — Refreshes the Supabase session for incoming requests
+- `app/` — Thin Next.js route entrypoints; keep these files in place for App Router conventions
+- `frontend/pages/` — Page UI used by the route entrypoints
+- `frontend/components/` — Chat and dashboard UI components
+- `frontend/styles/` — Global styles
+- `frontend/supabase/` — Browser Supabase client
+- `backend/actions/` — Server actions for auth, business settings, and documents
+- `backend/api/` and `backend/auth/` — Chat API and auth callback handlers
+- `backend/services/` — Server-side data loading for dashboard and chat pages
+- `backend/chat/`, `backend/documents/`, and `backend/email/` — Server-side feature logic
+- `backend/supabase/` — Server, admin, and proxy Supabase clients
+- `proxy.ts` — Next.js proxy entrypoint for refreshing Supabase sessions
 - `supabase/migrations/` — Database schema and RLS policies

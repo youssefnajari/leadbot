@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { createClient } from "@/frontend/supabase/client";
 
 export default function LogoutButton({
   slug,

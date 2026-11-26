@@ -1,7 +1,7 @@
 
 'use server'
 
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/backend/supabase/server'
 import { redirect } from 'next/navigation'
 
 export async function login(formData: FormData) {

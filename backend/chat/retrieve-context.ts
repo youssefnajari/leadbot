@@ -1,4 +1,4 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/backend/supabase/admin";
 import { createQueryEmbedding } from "./embeddings";
 
 export async function retrieveContext(

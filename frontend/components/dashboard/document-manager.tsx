@@ -4,15 +4,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { createClient } from "@/utils/supabase/client";
-
-import {
-  processUploadedDocument,
-} from "./document-actions";
+import { createClient } from "@/frontend/supabase/client";
 
 import {
   deleteDocument,
-} from "./document-actions";
+  processUploadedDocument,
+} from "@/backend/actions/documents";
 
 type Document = {
   id: string;
