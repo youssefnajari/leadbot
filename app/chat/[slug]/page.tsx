@@ -5,6 +5,7 @@ import LogoutButton from "./logout-button";
 import { createClient } from "@/utils/supabase/server";
 
 import VisitorAuth from "./visitor-auth";
+import ChatInterface from "./chat-interface";
 
 type PublicChatbot = {
   id: string;
@@ -85,58 +86,35 @@ export default async function ChatPage({
     }
   }
 
+  if (!user) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center p-6">
+        <div className="w-full max-w-2xl">
+          <header className="text-center mb-8">
+            <h1
+              className="text-3xl font-bold"
+              style={{
+                color: business.primary_color || "#2563EB",
+              }}
+            >
+              {business.chatbot_name || "AI Assistant"}
+            </h1>
+            <p className="text-gray-500 mt-2">{business.business_name}</p>
+          </header>
+          <VisitorAuth businessId={business.id} slug={slug} />
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6">
-
-      <div className="w-full max-w-2xl">
-
-        <header className="text-center mb-8">
-
-          <h1
-            className="text-3xl font-bold"
-            style={{
-              color: business.primary_color || "#2563EB",
-            }}
-          >
-            {business.chatbot_name || "AI Assistant"}
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            {business.business_name}
-          </p>
-
-        </header>
-
-        {!user ? (
-
-          <VisitorAuth
-            businessId={business.id}
-            slug={slug}
-          />
-
-        ) : (
-
-          <div className="border rounded-2xl p-8 text-center">
-
-            <h2 className="text-xl font-semibold mb-3">
-              Welcome!
-            </h2>
-
-            <p className="text-gray-600">
-              {business.welcome_message}
-            </p>
-
-            <p className="mt-6 text-sm text-green-600">
-              You are successfully connected to this chatbot.
-            </p>
-            <LogoutButton slug={slug} />
-
-          </div>
-
-        )}
-
-      </div>
-
-    </main>
+    <ChatInterface
+      slug={slug}
+      chatbotName={business.chatbot_name || business.business_name}
+      welcomeMessage={
+        business.welcome_message || "Hello! How can I help you?"
+      }
+      primaryColor={business.primary_color || "#2563eb"}
+    />
   );
 }
