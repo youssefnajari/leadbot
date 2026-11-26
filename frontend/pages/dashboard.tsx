@@ -2,7 +2,8 @@ export const instant = false
 import { createBusiness, updateBusiness } from "@/backend/actions/business";
 import DocumentManager from "@/frontend/components/dashboard/document-manager";
 import { loadDashboardData } from "@/backend/services/dashboard";
-
+import { toggleHumanRequestStatus } from "@/backend/actions/dashboard";
+import ConversationsViewer from "@/frontend/components/dashboard/conversations-viewer";
 import CopyChatLink from "@/frontend/components/dashboard/copy-chat-link";
 
 export default async function DashboardPage({
@@ -96,7 +97,8 @@ export default async function DashboardPage({
     );
   }
 
-  const { business, documents } = dashboardData;
+  const { business, documents, leads, humanRequests, conversations } =
+    dashboardData;
 
   // Business exists? Show settings
   return (
@@ -109,6 +111,108 @@ export default async function DashboardPage({
       <p className="text-gray-600 mb-8">
         Manage your business and chatbot.
       </p>
+
+      {/* Overview counts */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div className="border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Total Leads</p>
+          <p className="text-3xl font-bold mt-1">{leads.length}</p>
+        </div>
+        <div className="border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Human Requests</p>
+          <p className="text-3xl font-bold mt-1">{humanRequests.length}</p>
+        </div>
+        <div className="border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Conversations</p>
+          <p className="text-3xl font-bold mt-1">{conversations.length}</p>
+        </div>
+      </section>
+
+      {/* Leads list */}
+      <section className="border rounded-xl p-6 mb-8">
+        <h2 className="text-xl font-semibold mb-4">Leads</h2>
+        {leads.length === 0 ? (
+          <p className="text-gray-500 text-sm">No leads captured yet.</p>
+        ) : (
+          <div className="space-y-4">
+            {leads.map((lead) => (
+              <div key={lead.id} className="border rounded-lg p-4">
+                <div className="flex flex-wrap justify-between gap-2 mb-1">
+                  <span className="font-semibold">{lead.full_name}</span>
+                  <span className="text-xs text-gray-400">
+                    {new Date(lead.created_at).toLocaleString()}
+                  </span>
+                </div>
+                <p className="text-sm text-blue-600 mb-2">{lead.email}</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                  {lead.project_description}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Human requests list */}
+      <section className="border rounded-xl p-6 mb-8">
+        <h2 className="text-xl font-semibold mb-4">Human Requests</h2>
+        {humanRequests.length === 0 ? (
+          <p className="text-gray-500 text-sm">No human requests yet.</p>
+        ) : (
+          <div className="space-y-4">
+            {humanRequests.map((req) => (
+              <div key={req.id} className="border rounded-lg p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div>
+                    <span className="font-semibold mr-2">{req.full_name}</span>
+                    <span className="text-sm text-blue-600">{req.email}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                        req.status === "handled"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }`}
+                    >
+                      {req.status}
+                    </span>
+
+                    <form action={toggleHumanRequestStatus}>
+                      <input type="hidden" name="requestId" value={req.id} />
+                      <input
+                        type="hidden"
+                        name="currentStatus"
+                        value={req.status}
+                      />
+                      <button
+                        type="submit"
+                        className="text-xs border rounded-md px-3 py-1 hover:bg-gray-100"
+                      >
+                        Mark as {req.status === "handled" ? "new" : "handled"}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <p className="text-sm text-gray-700 whitespace-pre-wrap mb-2">
+                  {req.message}
+                </p>
+                <p className="text-xs text-gray-400">
+                  {new Date(req.created_at).toLocaleString()}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Conversations */}
+      <section className="border rounded-xl p-6 mb-8">
+        <h2 className="text-xl font-semibold mb-4">Conversations</h2>
+        <ConversationsViewer conversations={conversations} />
+      </section>
 
       <section className="border rounded-xl p-6 mb-8">
         <h2 className="text-xl font-semibold mb-5">
