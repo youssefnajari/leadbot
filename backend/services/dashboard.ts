@@ -85,5 +85,10 @@ export async function loadDashboardData() {
     leads: leads ?? [],
     humanRequests: humanRequests ?? [],
     conversations: formattedConversations,
+    chatbotImageUrl: business.chatbot_image_path
+      ? supabase.storage
+          .from("chatbot-images")
+          .getPublicUrl(business.chatbot_image_path).data.publicUrl
+      : null,
   };
 }

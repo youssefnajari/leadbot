@@ -36,7 +36,7 @@ The database schema includes tables for businesses, visitors, documents, convers
 
    Use the Supabase project's publishable key. Keep `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and Resend credentials server-side; never put them in a `NEXT_PUBLIC_*` variable. `GEMINI_CHAT_MODEL` can be omitted to use the default.
 
-3. Apply [`supabase/migrations/001_initial_schema.sql`](./supabase/migrations/001_initial_schema.sql) to your Supabase database, for example through the Supabase SQL Editor.
+3. Apply all SQL files in [`supabase/migrations/`](./supabase/migrations/) to your Supabase database in numerical order, for example through the Supabase SQL Editor. The latest migration adds the public chatbot image bucket and owner-only upload/delete policies.
 
 4. In Supabase Auth settings, set the local site URL to `http://localhost:3000` and allow the redirect URL `http://localhost:3000/auth/confirm`. For deployment, configure the corresponding production URLs and set `NEXT_PUBLIC_SITE_URL` to the app's public origin.
 

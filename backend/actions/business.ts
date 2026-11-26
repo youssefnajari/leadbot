@@ -4,6 +4,9 @@
 import { createClient } from '@/backend/supabase/server'
 import { redirect } from 'next/navigation'
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+
+const CHATBOT_IMAGE_BUCKET = "chatbot-images";
 
 export async function logout() {
   const supabase = await createClient()
@@ -145,4 +148,77 @@ export async function updateBusiness(formData: FormData) {
   }
 
   redirect("/dashboard?success=saved");
+}
+
+export async function saveChatbotImage(imagePath: string) {
+  if (typeof imagePath !== "string") {
+    return { error: "Invalid image path." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !user.email_confirmed_at) {
+    return { error: "Please log in and verify your email first." };
+  }
+
+  const { data: business, error: businessError } = await supabase
+    .from("businesses")
+    .select("id, slug, chatbot_image_path")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+
+  if (businessError) {
+    console.error("Could not load business for chatbot image:", businessError.message);
+    return { error: "Could not load your business." };
+  }
+
+  if (!business) {
+    return { error: "Business not found." };
+  }
+
+  const [businessFolder, fileName, extraPathPart] = imagePath.split("/");
+  if (
+    businessFolder !== business.id ||
+    extraPathPart !== undefined ||
+    !/^[0-9a-f-]{36}\.(?:jpg|png|webp)$/i.test(fileName ?? "")
+  ) {
+    return { error: "Invalid image path." };
+  }
+
+  const { error: updateError } = await supabase
+    .from("businesses")
+    .update({ chatbot_image_path: imagePath })
+    .eq("id", business.id)
+    .eq("owner_id", user.id);
+
+  if (updateError) {
+    console.error("Could not save chatbot image:", updateError.message);
+    return { error: "Could not save the chatbot image." };
+  }
+
+  if (
+    business.chatbot_image_path &&
+    business.chatbot_image_path !== imagePath &&
+    business.chatbot_image_path.startsWith(`${business.id}/`)
+  ) {
+    const { error: removeError } = await supabase.storage
+      .from(CHATBOT_IMAGE_BUCKET)
+      .remove([business.chatbot_image_path]);
+
+    if (removeError) {
+      console.error("Could not remove previous chatbot image:", removeError.message);
+    }
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/chat/${business.slug}`);
+
+  const { data } = supabase.storage
+    .from(CHATBOT_IMAGE_BUCKET)
+    .getPublicUrl(imagePath);
+
+  return { success: true, imageUrl: data.publicUrl };
 }

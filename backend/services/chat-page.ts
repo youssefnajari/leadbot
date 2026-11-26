@@ -1,11 +1,15 @@
 import { createClient } from "@/backend/supabase/server";
 
-type PublicChatbot = {
+type PublicChatbotRecord = {
   id: string;
   business_name: string;
   chatbot_name: string;
   welcome_message: string;
   primary_color: string;
+};
+
+type PublicChatbot = PublicChatbotRecord & {
+  chatbotImageUrl: string | null;
 };
 
 export type ChatPageData =
@@ -20,7 +24,7 @@ export async function loadChatPageData(
 
   const { data: business, error } = await supabase
     .rpc("get_public_chatbot_by_slug", { p_slug: slug })
-    .returns<PublicChatbot[]>()
+    .returns<PublicChatbotRecord[]>()
     .maybeSingle();
 
   if (error) {
@@ -32,13 +36,31 @@ export async function loadChatPageData(
     return { kind: "not-found" };
   }
 
+  const { data: imagePath, error: imageError } = await supabase.rpc(
+    "get_public_chatbot_image_path_by_slug",
+    { p_slug: slug },
+  );
+
+  if (imageError) {
+    console.error("Chatbot image lookup failed:", imageError.message);
+    throw new Error("Could not load chatbot image");
+  }
+
+  const chatbot = {
+    ...business,
+    chatbotImageUrl: imagePath
+      ? supabase.storage.from("chatbot-images").getPublicUrl(imagePath).data
+          .publicUrl
+      : null,
+  };
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (user && !user.email_confirmed_at) {
     await supabase.auth.signOut();
-    return { kind: "sign-in", business };
+    return { kind: "sign-in", business: chatbot };
   }
 
   if (user) {
@@ -61,7 +83,7 @@ export async function loadChatPageData(
 
       if (!isVisitor || !registeredBusiness) {
         await supabase.auth.signOut();
-        return { kind: "sign-in", business };
+        return { kind: "sign-in", business: chatbot };
       }
 
       const { error: profileError } = await supabase
@@ -76,8 +98,8 @@ export async function loadChatPageData(
       }
     }
 
-    return { kind: "chat", business };
+    return { kind: "chat", business: chatbot };
   }
 
-  return { kind: "sign-in", business };
+  return { kind: "sign-in", business: chatbot };
 }
